@@ -1,0 +1,179 @@
+{
+  "meta": {
+    "date": "2026-12-13T13:52:59.663Z",
+    "hostPlatform": "darwin-arm64",
+    "cpu": "Apple M2 Ultra",
+    "nodeVersion": "v25.8.2",
+    "unkernelVersion": "0.3.0-261211-8c60aa6",
+    "moonVersion": "moon 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moon\nmoonc v1.0.0-rc2+ca74ebe6d (2026-12-04) ~/.moon/bin/moonc\nmoonrun 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moonrun",
+    "mooncVersion": "v1.0.0-rc2+ca74ebe6d (2026-12-04)",
+    "mooncWasmCompileMs": 42,
+    "runsPerBenchmark": 3
+  },
+  "projects": {
+    "hello": {
+      "name": "Hello + Fib (2 packages)",
+      "description": "Minimal multi-package project: library package + executable entry point.",
+      "fileCount": 6,
+      "loc": 38,
+      "hostNative": {
+        "buildWasmGc": 102,
+        "warmBuildWasmGc": 20,
+        "buildJs": 97,
+        "testWasmGc": 154,
+        "runWasmGc": 28,
+        "checkWasmGc": 81
+      },
+      "unkernelWasm": {
+        "bootMs": 48,
+        "timingsMs": {
+          "buildWasmGc": 466,
+          "warmBuildWasmGc": 313,
+          "buildJs": 476,
+          "testWasmGc": 1032,
+          "runWasmGc": 360,
+          "checkWasmGc": 487
+        },
+        "mooncBreakdown": {
+          "buildWasmGc": {
+            "mooncTimeMs": 123,
+            "mooncCount": 3
+          },
+          "warmBuildWasmGc": {
+            "mooncTimeMs": 0,
+            "mooncCount": 0
+          },
+          "runWasmGc": {
+            "mooncTimeMs": 0,
+            "mooncCount": 0
+          },
+          "buildJs": {
+            "mooncTimeMs": 117,
+            "mooncCount": 3
+          },
+          "testWasmGc": {
+            "mooncTimeMs": 519,
+            "mooncCount": 14
+          },
+          "checkWasmGc": {
+            "mooncTimeMs": 87,
+            "mooncCount": 4
+          }
+        },
+        "sampleRunOutput": "Hello, MoonBit on unkernel! fib(25) = 75025",
+        "sampleTestOutput": "Total tests: 1, passed: 1, failed: 0.",
+        "jitBlocksCompiled": 464
+      },
+      "unkernelNativeJit": {
+        "bootMs": 38,
+        "timingsMs": {
+          "buildWasmGc": 649,
+          "warmBuildWasmGc": 369,
+          "buildJs": 601,
+          "testWasmGc": 2148,
+          "runWasmGc": 321,
+          "checkWasmGc": 546
+        },
+        "sampleRunOutput": "Hello, MoonBit on unkernel! fib(25) = 75025",
+        "sampleTestOutput": "Total tests: 1, passed: 1, failed: 0.",
+        "jitBlocksCompiled": 863
+      },
+      "unkernelNativeNoJit": {
+        "bootMs": 35,
+        "timingsMs": {
+          "buildWasmGc": 1466,
+          "warmBuildWasmGc": 1436,
+          "buildJs": 1280,
+          "testWasmGc": 5473,
+          "runWasmGc": 528,
+          "checkWasmGc": 1011
+        },
+        "sampleRunOutput": "Hello, MoonBit on unkernel! fib(25) = 75025",
+        "sampleTestOutput": "Total tests: 1, passed: 1, failed: 0.",
+        "jitBlocksCompiled": 0
+      }
+    },
+    "exprlang": {
+      "name": "Mini Expression Compiler (6 packages)",
+      "description": "6-package MoonBit workspace: tokens, lexer, AST + constant folder, Pratt parser, closure evaluator, and CLI runner.",
+      "fileCount": 15,
+      "loc": 718,
+      "hostNative": {
+        "buildWasmGc": 153,
+        "warmBuildWasmGc": 22,
+        "buildJs": 153,
+        "testWasmGc": 220,
+        "runWasmGc": 29,
+        "checkWasmGc": 130
+      },
+      "unkernelWasm": {
+        "bootMs": 31,
+        "timingsMs": {
+          "buildWasmGc": 591,
+          "warmBuildWasmGc": 359,
+          "buildJs": 600,
+          "testWasmGc": 2356,
+          "runWasmGc": 312,
+          "checkWasmGc": 694
+        },
+        "mooncBreakdown": {
+          "buildWasmGc": {
+            "mooncTimeMs": 218,
+            "mooncCount": 7
+          },
+          "warmBuildWasmGc": {
+            "mooncTimeMs": 0,
+            "mooncCount": 0
+          },
+          "runWasmGc": {
+            "mooncTimeMs": 0,
+            "mooncCount": 0
+          },
+          "buildJs": {
+            "mooncTimeMs": 214,
+            "mooncCount": 7
+          },
+          "testWasmGc": {
+            "mooncTimeMs": 1518,
+            "mooncCount": 42
+          },
+          "checkWasmGc": {
+            "mooncTimeMs": 256,
+            "mooncCount": 12
+          }
+        },
+        "sampleRunOutput": "arithmetic => 24 (ast nodes: 13 -> folded: 1)\nclosure => 43 (ast nodes: 15 -> folded: 15)\nbranching => 427 (ast nodes: 15 -> folded: 12)\ncompose => 16 (ast nodes: 18 -> folded: 18)",
+        "sampleTestOutput": "Total tests: 3, passed: 3, failed: 0.",
+        "jitBlocksCompiled": 517
+      },
+      "unkernelNativeJit": {
+        "bootMs": 37,
+        "timingsMs": {
+          "buildWasmGc": 1055,
+          "warmBuildWasmGc": 924,
+          "buildJs": 1048,
+          "testWasmGc": 5558,
+          "runWasmGc": 960,
+          "checkWasmGc": 1022
+        },
+        "sampleRunOutput": "arithmetic => 24 (ast nodes: 13 -> folded: 1)\nclosure => 43 (ast nodes: 15 -> folded: 15)\nbranching => 427 (ast nodes: 15 -> folded: 12)\ncompose => 16 (ast nodes: 18 -> folded: 18)",
+        "sampleTestOutput": "Total tests: 3, passed: 3, failed: 0.",
+        "jitBlocksCompiled": 1505
+      },
+      "unkernelNativeNoJit": {
+        "bootMs": 34,
+        "timingsMs": {
+          "buildWasmGc": 2493,
+          "warmBuildWasmGc": 2453,
+          "buildJs": 2342,
+          "testWasmGc": 15546,
+          "runWasmGc": 550,
+          "checkWasmGc": 2164
+        },
+        "sampleRunOutput": "arithmetic => 24 (ast nodes: 13 -> folded: 1)\nclosure => 43 (ast nodes: 15 -> folded: 15)\nbranching => 427 (ast nodes: 15 -> folded: 12)\ncompose => 16 (ast nodes: 18 -> folded: 18)",
+        "sampleTestOutput": "Total tests: 3, passed: 3, failed: 0.",
+        "jitBlocksCompiled": 0
+      }
+    }
+  }
+}

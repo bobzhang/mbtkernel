@@ -1,0 +1,14 @@
+{
+  "name": "mbtkernel",
+  "version": "0.1.0",
+  "description": "Running the real Rust moon build system + moonc (native aarch64 vs Wasm-GC host bridge) on Linux in WebAssembly via unkernel",
+  "type": "module",
+  "scripts": {
+    "bench": "node scripts/bench.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "serve": "python3 -m http.server 4173 --directory docs"
+  },
+  "dependencies": {
+    "unkernel": "^0.3.0-261211-8c60aa6"
+  }
+}

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mbtkernel — Real Rust moon + moonc on Linux in WebAssembly</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="hero">
+        <div class="hero-top">
+          <div class="brand">
+            <div class="logo-badge">mbt</div>
+            <div>
+              <h1>mbtkernel</h1>
+            </div>
+          </div>
+          <div class="pills" id="header-pills">
+            <span class="pill accent">Linux 7.3.8 Wasm (unkernel)</span>
+            <span class="pill">Rust <code>moon</code> (aarch64)</span>
+            <span class="pill" id="support-pill">Checking browser JSPI...</span>
+            <a class="pill" href="https://github.com/bobzhang/mbtkernel" target="_blank" rel="noreferrer">GitHub Repo ↗</a>
+          </div>
+        </div>
+        <p class="subtitle">
+          Running the <strong>unmodified Rust <code>moon</code> build system</strong> inside a real Linux kernel compiled to WebAssembly
+          (<a href="https://github.com/pithings/unkernel" target="_blank" rel="noreferrer">unkernel</a>, zero-distro busybox + 2.7 MB glibc),
+          benchmarking <strong>host-bridged <code>moonc.wasm</code> (Wasm-GC)</strong> vs <strong>native <code>aarch64</code> <code>moonc</code> (<code>kwemu</code> JIT)</strong>.
+        </p>
+      </header>
+
+      <section class="kpi-grid" id="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Kernel Boot (Zero-Distro)</div>
+          <div class="kpi-value" id="kpi-boot">~48 ms</div>
+          <div class="kpi-sub">Linux 7.3.8 + 2.7 MB glibc (no 78 MB Debian)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">6-Pkg Build (Wasm Bridge)</div>
+          <div class="kpi-value" id="kpi-wasm-build">591 ms</div>
+          <div class="kpi-sub">7 <code>moonc.wasm</code> calls = 218 ms total</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">6-Pkg Build (Native aarch64)</div>
+          <div class="kpi-value" id="kpi-native-build">1,055 ms</div>
+          <div class="kpi-sub">1.79× slower (2,493 ms with JIT off)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">6-Pkg <code>moon test</code> (42 calls)</div>
+          <div class="kpi-value" id="kpi-test-speedup">2.36× faster</div>
+          <div class="kpi-sub">2.36 s (Wasm) vs 5.56 s (Native JIT)</div>
+        </div>
+      </section>
+
+      <!-- Interactive Browser Playground -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Live Browser Playground (Real Linux + Rust <code>moon</code>)</h2>
+            <p class="section-desc">
+              Boots Linux in your browser tab, mounts an editable MoonBit workspace, and runs the actual Rust <code>moon</code> CLI with either
+              <code>moonc.wasm</code> or native <code>aarch64</code> <code>moonc</code>.
+            </p>
+          </div>
+          <button class="btn btn-primary" id="btn-boot">Boot mbtkernel (~19.6 MB)</button>
+        </div>
+
+        <div class="status-bar">
+          <div>
+            <span class="status-dot" id="status-dot"></span>
+            <span id="status-text">Idle — click "Boot mbtkernel" to start Linux + Rust moon in your browser.</span>
+          </div>
+          <div id="status-metrics" style="color: var(--text-muted)"></div>
+        </div>
+
+        <div class="toolbar">
+          <div class="segmented" id="project-switch">
+            <button class="active" data-project="hello">Hello + Fib (2 pkgs)</button>
+            <button data-project="exprlang">ExprLang Compiler (6 pkgs)</button>
+          </div>
+
+          <div class="segmented" id="backend-switch">
+            <button class="active" data-backend="wasm">moonc.wasm (Host Bridge · 1.2 MB)</button>
+            <button data-backend="native">moonc Native aarch64 (kwemu JIT · +8 MB)</button>
+          </div>
+        </div>
+
+        <div class="toolbar" id="cmd-buttons">
+          <button class="btn" data-cmd="moon build --target wasm-gc" disabled>moon build --target wasm-gc</button>
+          <button class="btn" data-cmd="moon build --target js" disabled>moon build --target js</button>
+          <button class="btn" data-cmd="moon run cmd/main --target wasm-gc" disabled>moon run</button>
+          <button class="btn" data-cmd="moon test --target wasm-gc" disabled>moon test</button>
+          <button class="btn" data-cmd="moon check --target wasm-gc" disabled>moon check</button>
+          <button class="btn btn-accent" id="btn-h2h" disabled>⚡ Head-to-Head Benchmark (in browser)</button>
+        </div>
+
+        <div class="playground-grid">
+          <div class="pane">
+            <div class="file-tabs" id="file-tabs"></div>
+            <textarea class="editor" id="code-editor" spellcheck="false"></textarea>
+          </div>
+
+          <div class="pane">
+            <div class="pane-header">
+              <span>Linux Guest Terminal (<code>/work</code>)</span>
+              <button class="btn" id="btn-clear-term" style="padding: 3px 8px; font-size: 0.74rem">Clear</button>
+            </div>
+            <div class="terminal" id="terminal"></div>
+            <form class="shell-row" id="shell-form">
+              <span class="shell-prompt">/work $</span>
+              <input
+                class="shell-input"
+                id="shell-input"
+                type="text"
+                placeholder="Type any Linux or moon command (e.g. uname -a, moon version --all)..."
+                disabled
+              />
+            </form>
+          </div>
+        </div>
+
+        <div class="h2h-box hidden" id="h2h-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px">
+            <strong>Live In-Browser Head-to-Head Results</strong>
+            <span id="h2h-meta" style="font-family: var(--mono); font-size: 0.78rem; color: var(--text-dim)"></span>
+          </div>
+          <div id="h2h-content"></div>
+        </div>
+      </section>
+
+      <!-- Recorded Benchmarks -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Benchmark Evaluation: Native <code>moonc</code> vs Wasm-GC <code>moonc</code></h2>
+            <p class="section-desc" id="bench-env-desc">
+              Loading reproducible benchmark numbers from <code>bench/results.json</code>...
+            </p>
+          </div>
+          <div class="segmented" id="bench-project-switch">
+            <button class="active" data-bench-proj="exprlang">ExprLang (6 pkgs)</button>
+            <button data-bench-proj="hello">Hello + Fib (2 pkgs)</button>
+          </div>
+        </div>
+
+        <div class="chart-list" id="bench-charts"></div>
+        <div id="bench-table-wrap"></div>
+      </section>
+
+      <!-- Architecture Breakdown -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">How It Works &amp; Key Findings</h2>
+            <p class="section-desc">Why hybrid Rust-in-unkernel + host-bridged <code>moonc.wasm</code> works so well.</p>
+          </div>
+        </div>
+        <div class="arch-grid">
+          <div class="arch-card">
+            <h3>1. Zero-Distro Linux + 2.7 MB glibc</h3>
+            <p>
+              <code>moon</code> and <code>moonc</code> (Linux <code>aarch64</code>) only link against 6 glibc shared libraries
+              (<code>ld-linux-aarch64.so.1</code>, <code>libc.so.6</code>, <code>libm.so.6</code>, <code>libgcc_s.so.1</code>,
+              <code>libdl.so.2</code>, <code>libpthread.so.0</code>). Mounting them on unkernel's built-in busybox skips the 78 MB Debian image and boots in ~50 ms.
+            </p>
+          </div>
+          <div class="arch-card">
+            <h3>2. Coherent Host-Bridged <code>moonc.wasm</code></h3>
+            <p>
+              Rust <code>moon</code> runs inside Linux and invokes <code>moonc</code> via an unkernel host command backed by
+              <code>moonc.wasm</code> (<code>wasm_of_ocaml</code>, 1.2 MB gz). Output files are streamed back through Linux VFS via
+              <code>tar -xf - -C /</code>, eliminating 9p's 1-second <code>metatimeout</code> staleness so <code>moon test</code> and warm incremental builds are 100% coherent.
+            </p>
+          </div>
+          <div class="arch-card">
+            <h3>3. Where the Time Actually Goes</h3>
+            <p>
+              On the 6-package project, <code>moonc.wasm</code> takes just <strong>218 ms</strong> across all 7 compile/link tasks (vs ~600+ ms for native
+              <code>aarch64</code> <code>moonc</code> under <code>kwemu</code> JIT). The remaining <strong>~350 ms</strong> is the fixed cost of executing the Rust
+              <code>moon</code> binary itself on <code>kwemu</code> (dependency resolution, hashing, <code>.moon_db</code>).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        Built with <a href="https://github.com/pithings/unkernel" target="_blank" rel="noreferrer">unkernel</a> &amp;
+        <a href="https://www.moonbitlang.com/" target="_blank" rel="noreferrer">MoonBit</a> ·
+        All benchmarks reproducible via <code>node scripts/bench.mjs</code>
+      </footer>
+    </div>
+
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

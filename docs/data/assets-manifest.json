@@ -1,0 +1,10 @@
+{
+  "unkernelWasmRaw": 13346400,
+  "unkernelWasmGz": 5014630,
+  "runtimeBaseGz": 6141643,
+  "coreBundleGz": 7888611,
+  "mooncWasmRaw": 5428953,
+  "mooncWasmGz": 1233980,
+  "mooncNativeGz": 8386537,
+  "mooncNativeRaw": 27130616
+}
